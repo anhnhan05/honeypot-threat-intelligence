@@ -18,7 +18,6 @@ The project combines Azure infrastructure, Linux administration, container isola
 | MISP export | API connection verified; populated-event export pending validation |
 | Final investigation and comparative collection study | In progress |
 
-> This is a working prototype and ongoing collection experiment, not a production detection service. Initial external telemetry has been captured; the complete real-indicator import/export cycle is not yet verified.
 
 ## Architecture
 
@@ -107,27 +106,6 @@ The following preliminary baseline was captured during the first approximately 7
 The initial snapshot demonstrates successful external telemetry collection, filtering, and deduplication. The accepted login was within the emulated honeypot and does not establish compromise of the underlying host. No source IPs, usernames, credentials, or untrusted command contents are reproduced here.
 
 A lack of qualifying MISP candidates does not mean the honeypot received no activity. It means that the observed activity did not satisfy the current candidate-selection threshold.
-
-## Repository layout
-
-```text
-.
-├── .gitignore
-├── config.example.sh
-├── scripts/
-│   ├── pull_logs.sh
-│   ├── run_pipeline.sh
-│   └── scheduled_pipeline.sh
-└── src/
-    ├── analyze_cloud.py
-    ├── dashboard.py
-    ├── enrich_indicators.py
-    ├── export_misp.py
-    ├── generate_report.py
-    └── import_misp.py
-```
-
-The project also includes an optional MISP API connection-check script. Private configuration and all collected data are intentionally excluded from version control.
 
 ## Getting started
 
@@ -228,44 +206,5 @@ python -m streamlit run src/dashboard.py \
 
 Open `http://localhost:8501` in your browser. The dashboard reads processed snapshots, provides an interactive event breakdown, shows indicator-review information, and displays MISP export status. Full source IPs are hidden by default. Use **Refresh data** after processing a new snapshot.
 
-## Generated output
 
-| File or directory | Purpose |
-| --- | --- |
-| `data/raw/cloud/` | Timestamped raw log snapshots |
-| `data/processed/cloud-summary.json` | Filtered observations and activity statistics |
-| `data/processed/misp-candidates.json` | Indicators awaiting review |
-| `data/processed/enriched-candidates.json` | Local enrichment results |
-| `data/processed/misp-export.json` | Retrieved MISP event information and indicators |
-| `data/processed/threat-report.md` | Generated investigation summary |
-| `data/processed/scheduled-runs/` | Timestamped execution logs |
 
-These files may contain sensitive telemetry; they are not included in this repository.
-
-## Security and research safeguards
-
-- Use a dedicated honeypot without production data or additional applications.
-- Restrict real administrative SSH to authorized access and use key-based authentication.
-- Maintain sandboxing and network restrictions on the emulated service; block unnecessary outbound connections.
-- Keep MISP and the analytics dashboard restricted to the local lab.
-- Keep source addresses, raw logs, attempted credentials, MISP API keys, SSH private keys, and real configuration out of version control.
-- Never execute commands or downloaded files collected from untrusted honeypot sessions.
-- Review indicators before ingestion; do not automatically publish events or enable blocking.
-- Treat source-IP observations and network registration information as evidence of network activity, not attribution to a specific person or location.
-
-Operate only infrastructure you own or are authorized to use, and follow applicable cloud-provider and institutional requirements.
-
-## Next steps
-
-- Validate the end-to-end ingestion and export of real, reviewed indicators in MISP.
-- Complete the baseline collection and compare activity across planned honeypot port configurations, with collection durations and limitations documented.
-- Add time-series and session-level analysis, including first/last observations and behavioral evidence.
-- Improve collection efficiency through incremental retrieval and log-rotation handling.
-- Add automated tests for filters, deduplication, and malformed records.
-- Finish a sanitized, evidence-based threat intelligence investigation report.
-
-## Learning objectives
-
-This project was developed as an AI-assisted, hands-on security engineering lab, with practical deployment, configuration, troubleshooting, and testing performed in the local and cloud environments. It demonstrates the integration of existing security tools into a repeatable telemetry and analyst-review workflow, rather than claiming to implement Cowrie or MISP themselves.
-
-The main learning areas are Linux and Bash automation, cloud and container security, API integration, log processing, threat intelligence management, and SOC-style investigation and reporting.
