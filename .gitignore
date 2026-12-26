@@ -1,0 +1,29 @@
+# Sensitive data
+/data/raw/
+/data/processed/
+*.log
+*.jsonl
+
+# Credentials and configuration
+.env
+.env.*
+authkey.txt
+*.pem
+*.key
+*.p12
+*.pfx
+config.local.sh
+.streamlit/secrets.toml
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
