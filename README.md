@@ -2,22 +2,7 @@
 
 A hands-on cybersecurity project that collects unsolicited SSH activity using an isolated, cloud-hosted Cowrie honeypot and transforms the resulting telemetry into candidate threat intelligence for MISP.
 
-The project combines Azure infrastructure, Linux administration, container isolation, Bash automation, Python log analysis, threat intelligence enrichment, and a local Streamlit dashboard. Its focus is on the workflow of a SOC analyst: collect evidence, filter noise, investigate behavior, review indicators, and communicate findings.
-
-## Project status
-
-| Component | Status |
-| --- | --- |
-| Azure-hosted Cowrie sensor and security isolation | Deployed |
-| Local MISP instance and authenticated API access | Verified |
-| Log collection, filtering, and SHA-256 deduplication | Verified |
-| Indicator selection and enrichment | Implemented |
-| Scheduled pipeline wrapper (three runs per day) | Configured; wrapper tested manually |
-| Streamlit analytics dashboard | Implemented |
-| MISP import of real qualifying indicators | Awaiting qualifying observations and validation |
-| MISP export | API connection verified; populated-event export pending validation |
-| Final investigation and comparative collection study | In progress |
-
+The project combines Azure infrastructure, Linux administration, container isolation, Bash automation, Python log analysis, threat intelligence enrichment, and a local Streamlit dashboard. 
 
 ## Architecture
 
@@ -107,104 +92,6 @@ The initial snapshot demonstrates successful external telemetry collection, filt
 
 A lack of qualifying MISP candidates does not mean the honeypot received no activity. It means that the observed activity did not satisfy the current candidate-selection threshold.
 
-## Getting started
-
-### Prerequisites
-
-- A Linux shell (the implementation was developed in WSL Ubuntu on Windows).
-- A dedicated, authorized Cowrie sensor with SSH administrative access, Docker, and persistent JSON logs.
-- A local MISP instance accessible at the configured local API endpoint.
-- Python with PyMISP, Streamlit, and pandas installed.
-
-This repository contains the **collection and analysis pipeline**. Azure infrastructure, the Cowrie Compose configuration, host firewall setup, MISP deployment, and Windows task registration were configured separately and are not currently provided as a complete infrastructure-as-code package. Establish and validate those prerequisites before running the pipeline.
-
-### 1. Configure the local environment
-
-From the repository root, create an isolated Python environment:
-
-```bash
-python3 -m venv ~/.venvs/honeypot-pipeline
-source ~/.venvs/honeypot-pipeline/bin/activate
-
-python -m pip install pymisp streamlit pandas
-```
-
-The scripts use this virtual environment location. The prototype currently installs dependencies manually rather than from a pinned lockfile.
-
-Create your own private configuration:
-
-```bash
-cp config.example.sh config.local.sh
-```
-
-Edit `config.local.sh` with the appropriate sensor address, administrative username and port, SSH key path, and controlled-test IP. Use only your own trusted configuration file; the Bash scripts source it as shell code. Do not commit it.
-
-The collection script expects the Azure-side container and Cowrie log path shown in `scripts/pull_logs.sh`. Adjust those paths for another deployment if necessary.
-
-### 2. Establish a collection cutoff
-
-The analyzer expects a UTC collection-start timestamp in:
-
-```text
-data/raw/cloud/collection-start-utc.txt
-```
-
-For a **new** observation period, record the cutoff before public collection begins:
-
-```bash
-mkdir -p data/raw/cloud
-
-if [ ! -f data/raw/cloud/collection-start-utc.txt ]; then
-    date -u +%Y-%m-%dT%H:%M:%S+00:00 > data/raw/cloud/collection-start-utc.txt
-fi
-```
-
-For an existing collection, preserve or restore the original cutoff instead of resetting it. The cutoff determines both the analysis window and the deterministic MISP collection event identity.
-
-### 3. Run the pipeline
-
-```bash
-source config.local.sh
-bash scripts/run_pipeline.sh "$TEST_IP"
-```
-
-The default execution downloads and analyzes logs, enriches the candidates locally, and previews potential MISP ingestion without writing to MISP.
-
-To test the same wrapper used by the scheduler:
-
-```bash
-bash scripts/scheduled_pipeline.sh
-```
-
-The Windows task scheduler is configured to launch WSL and execute this wrapper three times a day. Its output is saved under the ignored directory `data/processed/scheduled-runs/`. Verify scheduled runs and monitor disk usage; the cloud sensor can collect while the laptop is off, but local processing cannot run when the laptop is powered down.
-
-### 4. Review, import, and export MISP indicators
-
-Review the generated `data/processed/misp-candidates.json` locally before submitting any indicator.
-
-The prototype uses a loopback-only MISP HTTP endpoint at `http://localhost:8080`, reflecting the local lab configuration. Keep MISP private; do not use this unencrypted endpoint over a remote network.
-
-Only after reviewing qualifying indicators:
-
-```bash
-python src/import_misp.py --apply
-python src/export_misp.py
-python src/generate_report.py
-```
-
-The MISP API key is entered interactively. If the collection event does not yet exist, the exporter records that state rather than inventing indicator data. The real populated-event import and export path remains a validation milestone.
-
-### 5. Launch the dashboard
-
-```bash
-python -m streamlit run src/dashboard.py \
-    --server.address=127.0.0.1 \
-    --server.port=8501 \
-    --theme.base=dark \
-    --browser.gatherUsageStats=false
-```
-
-Open `http://localhost:8501` in your browser. The dashboard reads processed snapshots, provides an interactive event breakdown, shows indicator-review information, and displays MISP export status. Full source IPs are hidden by default. Use **Refresh data** after processing a new snapshot.
 
 
 
