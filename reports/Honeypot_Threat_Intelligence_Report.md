@@ -91,25 +91,6 @@ No additional discovery, transfer, persistence, or execution technique is assign
 
 Keep the event private, unpublished and detection disabled until analyst review. A source address, registration or reputation result does not establish attacker identity.
 
-## Recommendations and closure
-
-1. Preserve the last raw snapshot, cutoff, evidence hash and actual final observation timestamp.
-2. Review dominant-source sessions and summarize repeated commands or interactive input categories without publishing raw credentials, live addresses or unsafe payloads.
-3. Complete the ten candidate reputation checks; document lookup dates, vendor classifications and ASN/network ownership.
-4. Verify the MISP export and record the successful attribute count using the authorized API account.
-5. Maintain network and administrative isolation, watch disk usage and cloud credits, and deallocate or remove the sensor after collection is complete.
-
-## Evidence and limitations
-
-This sanitized report is based on the supplied aggregate output, dashboard overview, candidate table and operator-reported MISP state. Raw event contents, final export JSON and VirusTotal results were not supplied. The report therefore documents an observed honeypot investigation, not a verified real-host compromise or independently attributed campaign.
-
-**Evidence index**
-
-- E1: user-supplied cloud-summary.json aggregate output, 31 December 2026.
-- E2: user-supplied dashboard overview screenshot, including summary update timestamp.
-- E3: user-supplied indicator table screenshot, per-source counts (IP addresses deliberately omitted).
-- E4: user-reported MISP event creation and resolved API troubleshooting; final export count not supplied.
-
 ## References
 
 1. [Cowrie output event reference](https://docs.cowrie.org/en/stable/OUTPUT.html)
