@@ -71,26 +71,57 @@ The current prototype selects a public source IP for analyst review when it has 
 
 These criteria are heuristic, not proof of malicious intent. A connection, login, source address, or RDAP registration alone does not identify an attacker. Enrichment is stored locally; it is not automatically imported into MISP as additional attributes.
 
-## Initial observations
+## Collection results
 
-The following preliminary baseline was captured during the first approximately 7.5 hours of public collection on the nonstandard SSH port. Controlled test traffic and duplicate records were excluded.
+The honeypot collected unsolicited SSH activity between December 25
+and December 31, 2026, with approximately six days between the
+collection start and the latest dashboard update.
 
 | Metric | Observed count |
 | --- | ---: |
-| Raw records examined across snapshots | 173 |
-| Duplicate records excluded | 104 |
+| Raw records examined across snapshots | 791,597 |
+| Duplicate records excluded | 527,111 |
 | Records before the collection cutoff | 26 |
-| Qualifying external log events | 43 |
-| Unique public source IPs | 10 |
-| SSH sessions | 14 |
-| Successful honeypot logins | 1 |
-| Failed login events | 0 |
-| Recorded command-input events | 0 |
-| MISP candidates under current criteria | 0 |
+| Qualifying external log events | 264,460 |
+| Unique public source IPs | 526 |
+| SSH sessions | 33,464 |
+| Successful honeypot login events | 33,063 |
+| Failed login events | 4 |
+| Recorded command-input events | 32,640 |
+| MISP candidates under current criteria | 10 |
 
-The initial snapshot demonstrates successful external telemetry collection, filtering, and deduplication. The accepted login was within the emulated honeypot and does not establish compromise of the underlying host. No source IPs, usernames, credentials, or untrusted command contents are reproduced here.
+### Key findings
 
-A lack of qualifying MISP candidates does not mean the honeypot received no activity. It means that the observed activity did not satisfy the current candidate-selection threshold.
+- Processed nearly 800,000 raw log records through the automated
+  collection and analysis pipeline.
+- Removed 66.59% of raw records through SHA-256 deduplication.
+- Observed connections from 526 unique public source IPs.
+- Identified 10 candidate indicators for threat intelligence review.
+- Identified one dominant source IP responsible for 32,628
+  command-input events, representing 99.96% of all recorded
+  command-input activity.
+- Integrated the threat intelligence pipeline with a local MISP
+  instance for event management and indicator review.
+
+The concentration of command activity suggests potentially automated
+or repetitive SSH interaction. Further command and session analysis
+is required to determine the observed behavior.
+
+Successful authentication within the emulated honeypot does not
+establish compromise of the underlying Azure host. Source IP
+addresses are treated as candidate indicators rather than confirmed
+attacker identities.
+
+## Investigation report
+
+The investigation report documents the collection methodology,
+statistical analysis, behavioral findings, preliminary MITRE ATT&CK
+mapping, MISP integration, limitations, and recommendations.
+
+[Read the full threat intelligence investigation report](reports/Honeypot_Threat_Intelligence_Report.md)
+
+VirusTotal enrichment and final MISP export verification remain
+pending.
 
 
 
